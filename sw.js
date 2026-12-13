@@ -1,25 +1,22 @@
-const CACHE_NAME = 'smart-claim-v4';
-const APP_SHELL = [
+const CACHE_NAME = 'smart-claim-v5';
+const CORE_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest',
+  './manifest.webmanifest'
+];
+const OPTIONAL_ASSETS = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/owg-logo.png',
-  './js/storage.js',
-  './js/media-store.js',
-  './js/voice-parser.js',
-  './js/webhook.js',
-  './js/owg-logo.js',
-  './js/export-xlsx.js',
-  './js/export-docx.js',
-  './js/app.js'
+  './icons/owg-logo.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_SHELL);
+      await Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(url)));
+    })
   );
   self.skipWaiting();
 });
